@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TOI-277b transit simulator</title>
-<meta name="claude:search" content="Interactive simulator of the TOI-277b exoplanet transit as predicted by ExoClock. Sliders set the cadence, random noise, systematic errors, transit depth and the aperture and sky ring around a nearby companion star; the page builds a synthetic light curve, fits it and shows the expected and measured transit SNR. Dark night-sky plot with frames, optional 10-minute bins, model curves that can be hidden and a mid-time search chart.">
+<meta name="claude:search" content="Interactive simulator of the predicted TOI-277b exoplanet transit. Sliders set the cadence, random noise, systematic errors, transit depth and the aperture and sky ring around a nearby companion star; the page builds a synthetic light curve, fits it and shows the expected and measured transit SNR. Dark night-sky plot with frames, optional 10-minute bins, model curves that can be hidden and a mid-time search chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -50,7 +50,7 @@ a:hover{color:var(--ink)}
 </style></head><body>
 <main>
 <h1>TOI-277b transit simulator</h1>
-<p class="sub">A synthetic light curve of the night of 13 Dec 2026, with the transit placed where you choose and fitted with the transit <a href="https://www.exoclock.space/" target="_blank" rel="noopener">ExoClock</a> predicts. Move the sliders to see when the transit would be detectable.</p>
+<p class="sub">A synthetic light curve of the night of 13 Dec 2026, with the transit placed where you choose and fitted with the predicted transit. Move the sliders to see when the transit would be detectable.</p>
 
 <div class="figs" id="figs"></div>
 <svg id="plot" role="img" aria-label="Synthetic light curve"></svg>
@@ -75,11 +75,11 @@ a:hover{color:var(--ink)}
   <input type="range" id="dep" min="0" max="15" step="0.1"><span class="hint" id="h_dep"></span></label>
  <label for="mode">Real transit time
   <select id="mode">
-   <option value="exo">As ExoClock predicts (with +367 min drift)</option>
+   <option value="exo">As predicted (with +367 min drift)</option>
    <option value="orig">Original ephemeris, no drift</option>
    <option value="custom">Custom offset (slider below)</option>
   </select></label>
- <label for="off"><span class="row">Offset from the ExoClock prediction <output id="o_off"></output></span>
+ <label for="off"><span class="row">Offset from the prediction <output id="o_off"></output></span>
   <input type="range" id="off" min="-420" max="120" step="1"><span class="hint" id="h_off"></span></label>
  <label>Observing window (UTC)
   <span class="times"><input type="time" id="t1" aria-label="Start UTC"><input type="time" id="t2" aria-label="End UTC"></span></label>
@@ -111,7 +111,7 @@ a:hover{color:var(--ink)}
 </div>
 <textarea id="out" readonly aria-label="Synthetic data"></textarea>
 <h2>Where is the transit? Mid-time search</h2>
-<p class="sub">Δχ² of a fit with the ExoClock transit shape at each trial mid-time, compared with no transit. Peaks above about 9 (3σ) mean a detection; negative values mean a dip there fits worse than a flat line.</p>
+<p class="sub">Δχ² of a fit with the predicted transit shape at each trial mid-time, compared with no transit. Peaks above about 9 (3σ) mean a detection; negative values mean a dip there fits worse than a flat line.</p>
 <svg id="scan" role="img" aria-label="Mid-time search"></svg>
 
 <div class="note">
@@ -241,7 +241,7 @@ function draw(){
  if(!s.pts)g+=curve(tabP,D.mid,'var(--model)',0,2.5)+curve(TAB0,T_EXO,'var(--pred)',1,2);
  const lab=(t,v,txt,col,anc)=>{if(t>x0&&t<x1)g+=`<text x="${X(t)}" y="${Yp(v)}" text-anchor="${anc}" fill="${col}" stroke="var(--panel)" stroke-width="4" paint-order="stroke" font-weight="600">${txt}</text>`};
  if(!s.pts&&s.comp&&s.cline){g+=`<path d="${D.T.map((t,i)=>(i?'L':'M')+X(t).toFixed(1)+','+Yp(b0+b1*(t-D.tc)+D.C[i]).toFixed(1)).join('')}" fill="none" stroke="var(--good)" stroke-width="2"/>`;const k=Math.floor(D.N*0.08);lab(D.T[k],b0+b1*(D.T[k]-D.tc)+D.C[k]+(hi-lo)*.05,'companion effect','var(--good)','start')}
- if(!s.pts){const d0=block(zOf(0),P0)*1000;lab(T_EXO,b0+b1*(T_EXO-D.tc)-d0-(hi-lo)*.07,'ExoClock prediction','var(--pred)','middle');
+ if(!s.pts){const d0=block(zOf(0),P0)*1000;lab(T_EXO,b0+b1*(T_EXO-D.tc)-d0-(hi-lo)*.07,'prediction','var(--pred)','middle');
  const dS=block(zOf(0),Math.sqrt(s.dep/1000))*1000;
  if(Math.abs(D.mid-T_EXO)>0.5||D.mid<x0||D.mid>x1){lab(Math.min(Math.max(D.mid,x0+0.4),x1-0.4),b0-dS-(hi-lo)*.07,'simulated transit','var(--model)','middle')}
  else lab(T_EXO,hi-(hi-lo)*.1,'simulated = predicted','var(--model)','middle');
@@ -261,7 +261,7 @@ function drawScan(){
  const xs=W<560?1:0.5;for(let t=Math.ceil(x0/xs)*xs;t<=x1;t+=xs)g+=`<text x="${X(t)}" y="${H-10}" text-anchor="middle" fill="var(--mute)">${fmt(t)}</text>`;
  g+=`<path d="${sc.map((v,i)=>(i?'L':'M')+X(v[0]).toFixed(1)+','+Yp(v[1]).toFixed(1)).join('')}" fill="none" stroke="var(--bin)" stroke-width="2"/>`;
  const mk=(t,col,txt,y)=>{if(t>=x0&&t<=x1)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${TP}" y2="${H-B}" stroke="${col}" stroke-width="2" ${col==='var(--pred)'?'stroke-dasharray="6 4"':''}/><text x="${X(t)+5}" y="${y}" fill="${col}" font-weight="600">${txt}</text>`};
- mk(T_EXO,'var(--pred)','ExoClock',TP+12);if(Math.abs(D.mid-T_EXO)>1/60)mk(D.mid,'var(--model)','simulated',TP+28);
+ mk(T_EXO,'var(--pred)','predicted',TP+12);if(Math.abs(D.mid-T_EXO)>1/60)mk(D.mid,'var(--model)','simulated',TP+28);
  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g}
 
 const col=v=>v>=5?'var(--good)':v>=3?'var(--pred)':'var(--bad)',rate=v=>v>=5?'good':v>=3?'acceptable':'not detected';
@@ -272,13 +272,13 @@ function figs(){
   const dep=r.A*P0*P0*1000,sd=r.sA*P0*P0*1000;
   const om=Math.round((r.best[0]-T_EXO)*60);
   it=[[f(r.expSNR),'expected SNR',0,'expected transit SNR, random noise only'],
-   [f(r.snr),'SNR at prediction',col(r.snr),`transit SNR with the mid-time fixed at the ExoClock prediction: ${rate(r.snr)}`],
-   [f(r.fr),'SNR, free mid',col(r.fr),`transit SNR with the mid-time free, like the HOPS / ExoClock fit: ${rate(r.fr)}`],
+   [f(r.snr),'SNR at prediction',col(r.snr),`transit SNR with the mid-time fixed at the prediction: ${rate(r.snr)}`],
+   [f(r.fr),'SNR, free mid',col(r.fr),`transit SNR with the mid-time free, like the HOPS fit: ${rate(r.fr)}`],
    [`${f(dep)}<small>±${f(sd)}</small>`,'depth ‰',0,'fitted depth (Rp/Rs)² in ‰, ± its error'],
    [`${D.nin}<small>/${D.N}</small>`,'frames in transit',0,'frames inside the predicted transit / all frames'],
    [f(r.dchi),'Δχ² vs flat',0,'Δχ² of the transit fit compared with a flat line'],
    ...(s.comp?[[`${f(-D.cm)}<small>±${f(D.cs)}</small>`,'companion ‰',0,'companion star: target too faint by (mean ± variation), in ‰']]:[]),
-   [fmt(r.best[0]),r.best[1]>0?`best ${om>=0?'+':''}${om} min`:'best: no dip',0,'best mid-time from the mid-time search, compared with the ExoClock prediction']]}
+   [fmt(r.best[0]),r.best[1]>0?`best ${om>=0?'+':''}${om} min`:'best: no dip',0,'best mid-time from the mid-time search, compared with the prediction']]}
  $('figs').innerHTML=it.map(([a,b,c,t])=>`<div class="fig" title="${t||b}"><b${c?` style="color:${c}"`:''}>${a}</b><span>${b}</span></div>`).join('')}
 
 function ui(){
@@ -288,9 +288,9 @@ function ui(){
  $('o_ap').textContent=`${(+s.ap).toFixed(1)} px`;$('o_ri').textContent=(+s.ri).toFixed(2);$('o_ro').textContent=(+s.ro).toFixed(2);$('o_psf').textContent=`${(+s.psf).toFixed(2)} px`;
  {const fw=2.355*(s.see==='const'?s.psf:4.3)*PX,o=s.ro*s.ap,hit=o>SEP-fw/PX;const el=$('h_ap');el.textContent=`sky ring ${(s.ri*s.ap).toFixed(0)}–${o.toFixed(0)} px; companion at 36.6 px`+(hit?' · ring reaches the companion':' · ring clear of the companion core');el.style.color=hit?'var(--bad)':'';$('h_psf').textContent=`FWHM ≈ ${(2.355*s.psf*PX).toFixed(1)}″ (13 Dec: σ 3.6–5.4 px)`}
  $('o_dep').textContent=`${(+s.dep).toFixed(1)} ‰`;$('o_off').textContent=`${s.off>0?'+':''}${s.off} min`;
- const p=Math.sqrt(s.dep/1000);$('h_dep').textContent=`Rp/Rs ${p.toFixed(4)} · deepest point ${(block(zOf(0),p)*1000).toFixed(1)} ‰ with limb darkening · ExoClock: 4.6 ‰`;
+ const p=Math.sqrt(s.dep/1000);$('h_dep').textContent=`Rp/Rs ${p.toFixed(4)} · deepest point ${(block(zOf(0),p)*1000).toFixed(1)} ‰ with limb darkening · predicted: 4.6 ‰`;
  const mid=s.mode==='exo'?T_EXO:s.mode==='orig'?T_ORIG:T_EXO+s.off/60;
- $('h_off').textContent=`real mid-time ${fmt(mid)} UTC · ExoClock ${fmt(T_EXO)} · original ephemeris ${fmt(T_ORIG)}`}
+ $('h_off').textContent=`real mid-time ${fmt(mid)} UTC · predicted ${fmt(T_EXO)} · original ephemeris ${fmt(T_ORIG)}`}
 function run(){try{localStorage.setItem('toi277sim',JSON.stringify(s))}catch(e){}ui();sim();figs();draw()}
 ['ap','ri','ro','psf'].forEach(k=>$(k).addEventListener('input',e=>{s[k]=+e.target.value;if(k==='ro'&&s.ro<s.ri+0.2)s.ro=s.ri+0.2;if(k==='ri'&&s.ri>s.ro-0.2)s.ri=s.ro-0.2;if(k==='psf')s.see='const';run()}));
 $('see').addEventListener('change',e=>{s.see=e.target.value;run()});
