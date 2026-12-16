@@ -290,7 +290,7 @@ function ui(){
  $('o_dep').textContent=`${(+s.dep).toFixed(1)} ‰`;$('o_off').textContent=`${s.off>0?'+':''}${s.off} min`;
  const p=Math.sqrt(s.dep/1000);$('h_dep').textContent=`Rp/Rs ${p.toFixed(4)} · deepest point ${(block(zOf(0),p)*1000).toFixed(1)} ‰ with limb darkening · predicted: 4.6 ‰`;
  const mid=s.mode==='exo'?T_EXO:s.mode==='orig'?T_ORIG:T_EXO+s.off/60;
- $('h_off').textContent=`real mid-time ${fmt(mid)} UTC · predicted ${fmt(T_EXO)} · original ephemeris ${fmt(T_ORIG)}`}
+ $('h_off').textContent=`real mid-time ${fmt(mid)} UTC · predicted ${fmt(T_EXO)}`}
 function run(){try{localStorage.setItem('toi277sim',JSON.stringify(s))}catch(e){}ui();sim();figs();draw()}
 ['ap','ri','ro','psf'].forEach(k=>$(k).addEventListener('input',e=>{s[k]=+e.target.value;if(k==='ro'&&s.ro<s.ri+0.2)s.ro=s.ri+0.2;if(k==='ri'&&s.ri>s.ro-0.2)s.ri=s.ro-0.2;if(k==='psf')s.see='const';run()}));
 $('see').addEventListener('change',e=>{s.see=e.target.value;run()});
