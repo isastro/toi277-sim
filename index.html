@@ -16,10 +16,12 @@ h1{font:600 clamp(30px,4.5vw,48px)/1.05 "Inter Tight",Inter,system-ui,sans-serif
 h2{font:600 20px/1.2 "Inter Tight",Inter,sans-serif;margin:26px 0 4px}
 p{margin:0}
 .sub{color:var(--mute);margin:0 0 18px;max-width:72ch}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 14px}
-.fig{background:var(--panel);border-radius:10px;padding:10px 14px}
-.fig b{display:block;font:300 clamp(28px,4vw,40px)/1.15 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
-.fig>span{color:var(--mute);font-size:14px}
+.figs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.fig{background:var(--panel);border-radius:10px;padding:10px 12px}
+.fig{flex:1 1 auto}
+.fig b{display:block;white-space:nowrap;font:300 clamp(24px,2.6vw,34px)/1.15 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.fig>span{display:block;color:var(--mute);font-size:13px;white-space:nowrap}
+.fig small{font-size:.5em;margin-left:3px}
 svg{display:block;width:100%;background:var(--panel);border-radius:10px;font:13px Inter,sans-serif}
 #plot{height:clamp(320px,50vh,540px)}
 #scan{height:180px;margin-bottom:8px}
@@ -265,11 +267,16 @@ function figs(){
  let it=[];
  if(!r){it=[['—','not enough frames']]}else{
   const dep=r.A*P0*P0*1000,sd=r.sA*P0*P0*1000;
-  it=[[f(r.expSNR),'expected transit SNR (random noise only)'],[f(r.snr),`transit SNR at the ExoClock time · ${rate(r.snr)}`,col(r.snr)],
-   [f(r.fr),`transit SNR, mid-time free (like the HOPS / ExoClock fit) · ${rate(r.fr)}`,col(r.fr)],
-   [`${f(dep)} <small style="font-size:.5em">±${f(sd)} ‰</small>`,'fitted depth (Rp/Rs)²'],[`${D.nin}<small style="font-size:.5em"> / ${D.N}</small>`,'frames in predicted transit'],
-   [f(r.dchi),'Δχ² transit vs flat'],...(s.comp?[[`${f(-D.cm)} <small style="font-size:.5em">±${f(D.cs)} ‰</small>`,'companion: target too faint by (mean ± variation)']]:[]),[fmt(r.best[0]),`best mid-time (${r.best[1]>0?(Math.round((r.best[0]-T_EXO)*60)>=0?'+':'')+Math.round((r.best[0]-T_EXO)*60)+' min vs ExoClock':'no dip'})`]]}
- $('figs').innerHTML=it.map(([a,b,c])=>`<div class="fig"><b${c?` style="color:${c}"`:''}>${a}</b><span>${b}</span></div>`).join('')}
+  const om=Math.round((r.best[0]-T_EXO)*60);
+  it=[[f(r.expSNR),'expected SNR',0,'expected transit SNR, random noise only'],
+   [f(r.snr),'SNR at prediction',col(r.snr),`transit SNR with the mid-time fixed at the ExoClock prediction: ${rate(r.snr)}`],
+   [f(r.fr),'SNR, free mid',col(r.fr),`transit SNR with the mid-time free, like the HOPS / ExoClock fit: ${rate(r.fr)}`],
+   [`${f(dep)}<small>±${f(sd)}</small>`,'depth ‰',0,'fitted depth (Rp/Rs)² in ‰, ± its error'],
+   [`${D.nin}<small>/${D.N}</small>`,'frames in transit',0,'frames inside the predicted transit / all frames'],
+   [f(r.dchi),'Δχ² vs flat',0,'Δχ² of the transit fit compared with a flat line'],
+   ...(s.comp?[[`${f(-D.cm)}<small>±${f(D.cs)}</small>`,'companion ‰',0,'companion star: target too faint by (mean ± variation), in ‰']]:[]),
+   [fmt(r.best[0]),r.best[1]>0?`best ${om>=0?'+':''}${om} min`:'best: no dip',0,'best mid-time from the mid-time search, compared with the ExoClock prediction']]}
+ $('figs').innerHTML=it.map(([a,b,c,t])=>`<div class="fig" title="${t||b}"><b${c?` style="color:${c}"`:''}>${a}</b><span>${b}</span></div>`).join('')}
 
 function ui(){
  ['cad','sig','sys','dep','off'].forEach(k=>$(k).value=s[k]);['st','mode','t1','t2'].forEach(k=>$(k).value=s[k]);$('bins').checked=!!s.bins;$('pts').checked=!!s.pts;$('gaps').checked=!!s.gaps;
