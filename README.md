@@ -8,6 +8,11 @@ An interactive page that builds a synthetic light curve of the TOI-277b transit 
 
 **Open it:** https://isastro.github.io/toi277-sim/ — the GitHub Pages link of this repository (`index.html`, one self-contained file, no install, works offline).
 
+## Motivation
+On 13 Dec 2026 I observed TOI-277b for the full window in which ExoClock predicts the transit (the original ephemeris shifted by the current O-C of +367 min). My light curve showed no transit: the transit SNR was 1.29, with a scatter of 5.6 ‰ per frame.
+
+This simulator builds a synthetic light curve with the same cadence, noise, systematic errors, autofocus gaps and companion star as that night, places the transit where you choose, and shows the transit SNR a real transit would have given. It shows whether I should have seen the transit with my telescope.
+
 ## What you can change
 - Cadence (10–300 s), random noise per frame (‰), size and kind of systematic error (slow wiggles, airmass trend, step at a meridian flip, steps at autofocus runs), transit depth (Rp/Rs)².
 - Where the real transit is: at the ExoClock prediction (with the current O-C drift of +367 min), at the original ephemeris, or at a custom offset.
