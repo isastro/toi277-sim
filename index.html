@@ -76,7 +76,6 @@ a:hover{color:var(--ink)}
  <label for="mode">Real transit time
   <select id="mode">
    <option value="exo">As predicted (with +367 min drift)</option>
-   <option value="orig">Original ephemeris, no drift</option>
    <option value="custom">Custom offset (slider below)</option>
   </select></label>
  <label for="off"><span class="row">Offset from the prediction <output id="o_off"></output></span>
@@ -129,6 +128,7 @@ const FLIP=20.1,AF=[18.717,18.983,19.117,19.567,19.9,20.333,21.483];
 const DEF={cad:88,sig:5.6,sys:1.5,st:'red',dep:4.6,mode:'exo',off:0,t1:'18:43',t2:'21:26',seed:1,bins:false,pts:false,gaps:false,comp:false,cline:false,ap:11,ri:1.7,ro:2.4,see:'meas',psf:4.2};
 let s={...DEF};
 try{Object.assign(s,JSON.parse(localStorage.getItem('toi277sim')||'{}'))}catch(e){}
+if(s.mode==='orig')s.mode='exo';
 const $=id=>document.getElementById(id);
 const hm=v=>{const [h,m]=v.split(':').map(Number);return h+m/60};
 const fmt=h=>{h=((h%24)+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H=(H+1)%24;M=0}return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')};

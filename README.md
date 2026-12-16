@@ -15,7 +15,7 @@ This simulator builds a synthetic light curve with the same cadence, noise, syst
 
 ## What you can change
 - Cadence (10–300 s), random noise per frame (‰), size and kind of systematic error (slow wiggles, airmass trend, step at a meridian flip, steps at autofocus runs), transit depth (Rp/Rs)².
-- Where the real transit is: at the prediction (with the current O-C drift of +367 min), at the original ephemeris, or at a custom offset.
+- Where the real transit is: at the prediction (with the current O-C drift of +367 min) or at a custom offset from it.
 - The observing window (UTC).
 - A nearby co-moving companion star (36.6 px / 17.2″ away, 1.41× brighter): aperture radius, sky-ring size and seeing.
 
