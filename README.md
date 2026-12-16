@@ -4,7 +4,7 @@ An interactive page that builds a synthetic light curve of the TOI-277b transit 
 
 [![TOI-277b transit simulator](docs/screenshot.png)](https://isastro.github.io/toi277-sim/)
 
-*Default view: night of 13 Dec 2026, transit at the ExoClock prediction, companion star included.*
+*Default view: night of 13 Dec 2026, transit at the ExoClock prediction; bins, gaps and companion star are off until you tick them.*
 
 **Open it:** https://isastro.github.io/toi277-sim/ — the GitHub Pages link of this repository (`index.html`, one self-contained file, no install, works offline).
 
