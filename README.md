@@ -13,6 +13,9 @@ On 13 Dec 2026 I observed TOI-277b for the full window in which ExoClock predict
 
 This simulator builds a synthetic light curve with the same cadence, noise, systematic errors, autofocus gaps and companion star as that night, places the transit where you choose, and shows the transit SNR a real transit would have given. It shows whether I should have seen the transit with my telescope.
 
+## Disclaimer
+This is a vibe-coding project: the simulator was written with an AI coding assistant (Claude) in a conversation, not by a trained developer, and it has not been reviewed by anyone else. The model was checked against HOPS' transit model and against real frames of one night, but errors are possible. Use the results as an illustration, not as a scientific analysis.
+
 ## What you can change
 - Cadence (10–300 s), random noise per frame (‰), size and kind of systematic error (slow wiggles, airmass trend, step at a meridian flip, steps at autofocus runs), transit depth (Rp/Rs)².
 - Where the real transit is: at the ExoClock prediction (with the current O-C drift of +367 min), at the original ephemeris, or at a custom offset.
