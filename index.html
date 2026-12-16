@@ -126,7 +126,7 @@ const P=3.993422,AR=18.75,INC=88.9*Math.PI/180,P0=0.0675,LD=[0.5058487,0.4176751
 const JD0=2461387.5;
 const T_ORIG=(2458704.5116+672*P-JD0)*24,T_EXO=T_ORIG+367.03/60;
 const FLIP=20.1,AF=[18.717,18.983,19.117,19.567,19.9,20.333,21.483];
-const DEF={cad:88,sig:5.6,sys:1.5,st:'red',dep:4.6,mode:'exo',off:0,t1:'18:43',t2:'21:26',seed:1,bins:true,pts:false,gaps:true,comp:true,cline:true,ap:11,ri:1.7,ro:2.4,see:'meas',psf:4.2};
+const DEF={cad:88,sig:5.6,sys:1.5,st:'red',dep:4.6,mode:'exo',off:0,t1:'18:43',t2:'21:26',seed:1,bins:false,pts:false,gaps:false,comp:false,cline:false,ap:11,ri:1.7,ro:2.4,see:'meas',psf:4.2};
 let s={...DEF};
 try{Object.assign(s,JSON.parse(localStorage.getItem('toi277sim')||'{}'))}catch(e){}
 const $=id=>document.getElementById(id);
