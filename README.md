@@ -1,6 +1,6 @@
 # TOI-277b transit simulator
 
-An interactive page that builds a synthetic light curve of the TOI-277b transit as ExoClock predicts it, and shows whether it would be detectable.
+An interactive page that builds a synthetic light curve of the TOI-277b transit as [ExoClock](https://www.exoclock.space/) predicts it, and shows whether it would be detectable.
 
 [![TOI-277b transit simulator](docs/screenshot.png)](https://isastro.github.io/toi277-sim/)
 
