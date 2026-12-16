@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOI-277b transit simulator</title>
+<meta name="claude:search" content="Interactive simulator of the TOI-277b exoplanet transit as predicted by ExoClock. Sliders set the cadence, random noise, systematic errors, transit depth and the aperture and sky ring around a nearby companion star; the page builds a synthetic light curve, fits it and shows the expected and measured transit SNR. Dark night-sky plot with frames, optional 10-minute bins, model curves that can be hidden and a mid-time search chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1230;--panel:#151b42;--line:#2c3570;--ink:#eef1ff;--mute:#a3abdb;--dot:#7d86bd;--bin:#6fd3e0;--model:#ff8fa3;--pred:#f7e463;--good:#7be0a0;--bad:#ff7b7b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font:600 clamp(30px,4.5vw,48px)/1.05 "Inter Tight",Inter,system-ui,sans-serif;margin:0 0 8px}
+h2{font:600 20px/1.2 "Inter Tight",Inter,sans-serif;margin:26px 0 4px}
+p{margin:0}
+.sub{color:var(--mute);margin:0 0 18px;max-width:72ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 14px}
+.fig{background:var(--panel);border-radius:10px;padding:10px 14px}
+.fig b{display:block;font:300 clamp(28px,4vw,40px)/1.15 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.fig>span{color:var(--mute);font-size:14px}
+svg{display:block;width:100%;background:var(--panel);border-radius:10px;font:13px Inter,sans-serif}
+#plot{height:clamp(320px,50vh,540px)}
+#scan{height:180px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px 32px;margin-top:22px}
+label{display:block;font-size:15px}
+.row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+output{font-variant-numeric:tabular-nums;color:var(--bin);font-weight:600}
+.hint{display:block;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:40px;accent-color:var(--model);margin:0}
+select,input[type=time],button{font:16px Inter,sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px}
+select{width:100%;margin-top:4px}
+.times{display:flex;gap:10px;margin-top:4px}
+.times input{flex:1}
+button{cursor:pointer}
+button:hover{border-color:var(--bin)}
+:focus-visible{outline:2px solid var(--bin);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+label.chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--bin)}
+#msg{color:var(--good);align-self:center;font-size:14px}
+textarea{display:none;width:100%;height:150px;margin-top:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:13px ui-monospace,monospace}
+.note{color:var(--mute);font-size:14px;margin-top:22px;max-width:85ch}
+.note p{margin-bottom:6px}
+</style></head><body>
+<main>
+<h1>TOI-277b transit simulator</h1>
+<p class="sub">A synthetic light curve of the night of 13 Dec 2026, with the transit placed where you choose and fitted with the transit ExoClock predicts. Move the sliders to see when the transit would be detectable.</p>
+
+<div class="figs" id="figs"></div>
+<svg id="plot" role="img" aria-label="Synthetic light curve"></svg>
+
+<h2>Where is the transit? Mid-time search</h2>
+<p class="sub">Δχ² of a fit with the ExoClock transit shape at each trial mid-time, compared with no transit. Peaks above about 9 (3σ) mean a detection; negative values mean a dip there fits worse than a flat line.</p>
+<svg id="scan" role="img" aria-label="Mid-time search"></svg>
+
+<div class="ctl">
+ <label for="cad"><span class="row">Cadence (frame every) <output id="o_cad"></output></span>
+  <input type="range" id="cad" min="10" max="300" step="1"><span class="hint">exposure = cadence − 6 s download</span></label>
+ <label for="sig"><span class="row">Random noise σ per frame <output id="o_sig"></output></span>
+  <input type="range" id="sig" min="0" max="15" step="0.1"><span class="hint">13 Dec 2026 data: 5.6 ‰</span></label>
+ <label for="sys"><span class="row">Systematic error size <output id="o_sys"></output></span>
+  <input type="range" id="sys" min="0" max="10" step="0.1"><span class="hint">rms for drifts, typical jump for steps</span></label>
+ <label for="st">Kind of systematic error
+  <select id="st">
+   <option value="red">Slow wiggles (correlated noise, ~15 min)</option>
+   <option value="air">Airmass curve + linear trend</option>
+   <option value="flip">Step at the meridian flip (20:06)</option>
+   <option value="af">Steps at the 13 Dec autofocus runs (+ gaps)</option>
+  </select></label>
+ <label for="dep"><span class="row">Transit depth (Rp/Rs)² <output id="o_dep"></output></span>
+  <input type="range" id="dep" min="0" max="15" step="0.1"><span class="hint" id="h_dep"></span></label>
+ <label for="mode">Real transit time
+  <select id="mode">
+   <option value="exo">As ExoClock predicts (with +367 min drift)</option>
+   <option value="orig">Original ephemeris, no drift</option>
+   <option value="custom">Custom offset (slider below)</option>
+  </select></label>
+ <label for="off"><span class="row">Offset from the ExoClock prediction <output id="o_off"></output></span>
+  <input type="range" id="off" min="-420" max="120" step="1"><span class="hint" id="h_off"></span></label>
+ <label>Observing window (UTC)
+  <span class="times"><input type="time" id="t1" aria-label="Start UTC"><input type="time" id="t2" aria-label="End UTC"></span></label>
+</div>
+<h2>Companion star</h2>
+<p class="sub">TOI-277's co-moving companion, 1.41× brighter in the 13 Dec frames, sits 36.6 px (17.2″) away. Its light falls into the target's sky ring, so the sky is measured too high and the target looks fainter; how much depends on the seeing. Model calibrated on the 13 Dec frames (aperture 11, sky ring 1.7–2.4: model 4.7 ‰, measured 5.2 ‰; aperture 9: 2.1 vs 2.4 ‰; aperture 13: 7.5 vs 8.1 ‰).</p>
+<div class="ctl">
+ <label class="chk" for="comp"><input type="checkbox" id="comp"> Include the companion star</label>
+ <label class="chk" for="cline"><input type="checkbox" id="cline"> Show its effect as a line in the plot</label>
+ <label for="ap"><span class="row">Aperture radius <output id="o_ap"></output></span>
+  <input type="range" id="ap" min="6" max="20" step="0.5"><span class="hint" id="h_ap"></span></label>
+ <label for="ri"><span class="row">Sky ring inner × aperture <output id="o_ri"></output></span>
+  <input type="range" id="ri" min="1.2" max="3" step="0.05"><span class="hint">HOPS default 1.7</span></label>
+ <label for="ro"><span class="row">Sky ring outer × aperture <output id="o_ro"></output></span>
+  <input type="range" id="ro" min="1.5" max="4.5" step="0.05"><span class="hint">HOPS default 2.4</span></label>
+ <label for="see">Seeing
+  <select id="see"><option value="meas">As measured on 13 Dec (HOPS PSF per frame)</option><option value="const">Constant (slider below)</option></select></label>
+ <label for="psf"><span class="row">Constant seeing, PSF σ <output id="o_psf"></output></span>
+  <input type="range" id="psf" min="2" max="7" step="0.05"><span class="hint" id="h_psf"></span></label>
+</div>
+<div class="btns">
+ <button id="newn">New noise</button>
+ <button id="my">Night of 13 Dec</button>
+ <button id="reset">Reset</button>
+ <button id="copy">Copy data (JD, flux, error)</button>
+ <label class="chk" for="bins"><input type="checkbox" id="bins"> Show 10-min bins</label>
+ <label class="chk" for="pts"><input type="checkbox" id="pts"> Measured points only (hide curves)</label>
+ <span id="msg" aria-live="polite"></span>
+</div>
+<textarea id="out" readonly aria-label="Synthetic data"></textarea>
+
+<div class="note">
+ <p>Planet data from ExoClock: P 3.993422 d, T0 2458704.5116 BJD_TDB, a/Rs 18.75, i 88.9°, Rp/Rs 0.0675, duration 1.64 h, current O-C +367.03 min. Limb darkening: the 4-coefficient values HOPS computed for TOI-277 in Luminance. Times are UTC on 13 Dec 2026; the 1-minute difference between BJD_TDB and UTC is ignored.</p>
+ <p>Fit: transit shape from ExoClock (Rp/Rs 0.0675) at the predicted time, its depth free, plus a straight-line baseline. Fitted depth is given as (Rp/Rs)². Companion: Moffat profile (β 2.66, width from the HOPS PSF), sky = median of the sky ring with pixel noise, its light inside the aperture added; the mean offset is removed (normalisation), the variation stays. Transit SNR = fitted depth ÷ its error, the same as ExoClock's (a 13 Dec 2026 report: Rp/Rs 0.072 ± 0.028 gives (Rp/Rs)² 5.2 ± 4.0 ‰, SNR 1.29). Expected SNR uses only the random noise; the measured values use the real scatter of the fit. With the mid-time free, the fit picks the best dip anywhere, so pure noise can give an SNR of 2 to 3. ExoClock rates 5 or more as good and 3 or more as acceptable.</p>
+</div>
+</main>
+<script>
+{
+const P=3.993422,AR=18.75,INC=88.9*Math.PI/180,P0=0.0675,LD=[0.5058487,0.4176751,-0.1075098,0.0583538];
+const JD0=2461387.5;
+const T_ORIG=(2458704.5116+672*P-JD0)*24,T_EXO=T_ORIG+367.03/60;
+const FLIP=20.1,AF=[18.717,18.983,19.117,19.567,19.9,20.333,21.483];
+const DEF={cad:88,sig:5.6,sys:1.5,st:'red',dep:4.6,mode:'exo',off:0,t1:'18:43',t2:'21:26',seed:1,bins:true,pts:false,comp:true,cline:true,ap:11,ri:1.7,ro:2.4,see:'meas',psf:4.2};
+let s={...DEF};
+try{Object.assign(s,JSON.parse(localStorage.getItem('toi277sim')||'{}'))}catch(e){}
+const $=id=>document.getElementById(id);
+const hm=v=>{const [h,m]=v.split(':').map(Number);return h+m/60};
+const fmt=h=>{h=((h%24)+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H=(H+1)%24;M=0}return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')};
+const Imu=mu=>{let v=1;for(let k=0;k<4;k++)v-=LD[k]*(1-mu**((k+1)/2));return v};
+let FTOT=0;{const n=4000;for(let i=0;i<n;i++){const r=(i+.5)/n;FTOT+=Imu(Math.sqrt(1-r*r))*2*Math.PI*r/n}}
+function block(z,p){if(p<=0||z>=1+p)return 0;const nr=20,ns=40;let v=0;
+ for(let j=0;j<nr;j++){const rj=(j+.5)/nr*p,da=2*Math.PI*rj*(p/nr)/ns;
+  for(let k=0;k<ns;k++){const th=(k+.5)/ns*2*Math.PI,x=z+rj*Math.cos(th),y=rj*Math.sin(th),r2=x*x+y*y;
+   if(r2<1)v+=Imu(Math.sqrt(1-r2))*da}}
+ return v/FTOT}
+function zOf(dt){const ph=2*Math.PI*dt/24/P;if(Math.cos(ph)<=0)return 99;return Math.hypot(AR*Math.sin(ph),AR*Math.cos(ph)*Math.cos(INC))}
+const TH=1.2,TS=10/3600;
+function table(p){const n=Math.round(2*TH/TS)+2,a=new Float64Array(n);for(let i=0;i<n;i++)a[i]=block(zOf(-TH+i*TS),p);return a}
+function look(tab,dt){if(dt<=-TH||dt>=TH)return 0;const f=(dt+TH)/TS,i=Math.floor(f),w=f-i;return tab[i]*(1-w)+tab[i+1]*w}
+function loss(tab,t,mid,exp){let v=0;for(let k=0;k<5;k++)v+=look(tab,t+((k+.5)/5-.5)*exp/3600-mid);return v/5}
+function contact(p,zt){let a=0,b=TH;for(let i=0;i<50;i++){const m=(a+b)/2;zOf(m)<zt?a=m:b=m}return a}
+const TAB0=table(P0);let tabP=null,tabDep=-1;
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const SEE=[[18.5428,5.15],[18.5657,4.99],[18.5886,4.35],[18.6115,4.71],[18.6344,4.53],[18.6574,5.27],[18.6803,4.77],[18.7283,4.69],[18.7513,4.66],[18.7742,4.19],[18.7971,4.13],[18.82,4.76],[18.8429,5.09],[18.8658,4.82],[18.8887,4.73],[18.9116,5.44],[18.9345,4.49],[18.985,4.34],[19.0079,4.33],[19.0308,4.16],[19.0538,4.28],[19.1172,3.79],[19.1402,3.87],[19.1631,3.85],[19.186,3.75],[19.2089,3.78],[19.2318,3.85],[19.2547,4.15],[19.2776,3.83],[19.3005,3.82],[19.3234,3.65],[19.3463,3.6],[19.3692,3.82],[19.3921,3.94],[19.4151,4.13],[19.438,4.33],[19.4609,3.93],[19.4838,3.91],[19.5067,3.94],[19.5296,3.94],[19.5778,3.87],[19.6007,3.79],[19.6236,3.83],[19.6465,4.01],[19.6694,4.62],[19.6923,4.42],[19.7152,4.29],[19.7382,4.29],[19.7611,4.39],[19.784,4.92],[19.8069,4.7],[19.8298,4.59],[19.8527,4.6],[19.9006,4.9],[19.9235,4.75],[19.9464,4.58],[19.9693,4.67],[19.9922,4.97],[20.0151,4.6],[20.038,4.56],[20.1028,5.36],[20.1257,5.43],[20.1486,4.76],[20.1715,4.88],[20.1944,4.56],[20.2173,4.76],[20.2402,4.59],[20.2631,5.22],[20.286,5.31],[20.3383,4.69],[20.3612,4.6],[20.3841,4.34],[20.4071,3.93],[20.43,3.5],[20.4529,4.13],[20.4758,4.52],[20.4987,4.22],[20.5216,4.04],[20.5445,3.98],[20.5675,4.13],[20.5904,3.87],[20.6133,3.86],[20.6362,3.71],[20.6591,3.81],[20.682,3.75],[20.7049,3.65],[20.7278,3.63],[20.7508,3.67],[20.7737,4.06],[20.7966,3.77],[20.8195,3.8],[20.8424,4.16],[20.8653,3.62],[20.8882,3.79],[20.9111,4.08],[20.934,3.57],[20.957,3.57],[20.9799,4.06],[21.0028,3.89],[21.0257,4.16],[21.0486,4.01],[21.0715,3.69],[21.0944,3.56],[21.1173,3.73],[21.1402,3.83],[21.1632,4.05],[21.1861,3.86],[21.209,3.78],[21.2319,3.68],[21.2548,3.94],[21.2777,3.97],[21.3006,4.06],[21.3235,3.82],[21.3464,3.88],[21.3693,3.93],[21.3922,4.27],[21.4151,4.32],[21.4381,3.71],[21.4861,4.32],[21.509,4.45],[21.532,4.32],[21.5549,4.47],[21.5778,4.02],[21.6007,4.1],[21.6236,4.05],[21.6465,3.93],[21.6694,4.2],[21.6923,3.98],[21.7152,4.26],[21.7382,4.21],[21.7611,4.16],[21.784,4.43],[21.8069,4.09],[21.8298,4.25],[21.8527,4.21],[21.8756,4.34],[21.8985,4.31],[21.9214,4.36],[21.9444,3.85],[21.9673,3.92],[21.9902,4.06],[22.0131,4.26],[22.036,4.11],[22.0589,4.09],[22.0818,4.12]],BETA=2.66,KA=1.511,SEP=36.6,RAT=1.41,FT=555000,SKSD=28.2,PX=0.47,PG=[];for(let i=0;i<=120;i++)PG.push(2+i*0.05);
+const moff=(r,a)=>(BETA-1)/(Math.PI*a*a)*(1+(r/a)**2)**(-BETA);
+const med=a=>{const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
+let CT=null,ctKey='';
+function compTable(){const key=[s.ap,s.ri,s.ro].join();if(key===ctKey)return;ctKey=key;
+ const R=Math.ceil(s.ro*s.ap)+1,r1=rng(4242),ann=[],apx=[];
+ for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const r=Math.hypot(x,y);if(r>s.ri*s.ap&&r<s.ro*s.ap)ann.push([x,y,...Array.from({length:6},()=>gauss(r1)*SKSD)]);const w=Math.min(1,Math.max(0,s.ap+.5-r));if(w>0)apx.push([x,y,w])}
+ const NR=6,m0=[];for(let q=0;q<NR;q++)m0.push(med(Float64Array.from(ann,p=>p[2+q]).sort()));
+ CT=PG.map(ps=>{const a=KA*ps,c=ann.map(p=>RAT*FT*moff(Math.hypot(p[0]-SEP,p[1]),a));let sh=0;
+  for(let q=0;q<NR;q++)sh+=med(Float64Array.from(ann,(p,i)=>p[2+q]+c[i]).sort())-m0[q];
+  const ring=sh/NR*Math.PI*s.ap*s.ap/FT*1000;let ins=0;for(const p of apx)ins+=p[2]*RAT*FT*moff(Math.hypot(p[0]-SEP,p[1]),a);return ins/FT*1000-ring})}
+function psfAt(t){if(s.see==='const')return s.psf;if(t<=SEE[0][0])return SEE[0][1];for(let i=1;i<SEE.length;i++)if(t<=SEE[i][0]){const u=(t-SEE[i-1][0])/(SEE[i][0]-SEE[i-1][0]);return SEE[i-1][1]*(1-u)+SEE[i][1]*u}return SEE[SEE.length-1][1]}
+function effAt(ps){const f=Math.min(119.999,Math.max(0,(ps-2)/0.05)),i=Math.floor(f),u=f-i;return CT[i]*(1-u)+CT[i+1]*u}
+function solve(M,b){const n=b.length,A=M.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+  if(Math.abs(A[c][c])<1e-300)return null;
+  for(let r=0;r<n;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k]}}
+ return A.map((r,i)=>r[n]/r[i])}
+function lsq(cols,y){const n=cols.length,M=[],b=[];
+ for(let i=0;i<n;i++){M.push([]);let s1=0;for(let k=0;k<y.length;k++)s1+=cols[i][k]*y[k];b.push(s1);
+  for(let j=0;j<n;j++){let s2=0;for(let k=0;k<y.length;k++)s2+=cols[i][k]*cols[j][k];M[i].push(s2)}}
+ const c=solve(M,b);if(!c)return null;let rss=0;
+ for(let k=0;k<y.length;k++){let m=0;for(let i=0;i<n;i++)m+=c[i]*cols[i][k];rss+=(y[k]-m)**2}
+ const e=Array(n).fill(0);e[n-1]=1;const inv=solve(M,e);return{c,rss,vA:inv?inv[n-1]:NaN}}
+
+let D=null;
+function sim(){
+ if(tabDep!==s.dep){tabP=table(Math.sqrt(s.dep/1000));tabDep=s.dep}
+ let t1=hm(s.t1),t2=hm(s.t2);if(t2<=t1)t2+=24;
+ const exp=Math.max(1,s.cad-6),mid=s.mode==='exo'?T_EXO:s.mode==='orig'?T_ORIG:T_EXO+s.off/60;
+ const gaps=s.st==='af'?AF.map(a=>[a,a+200/3600]):s.st==='flip'?[[FLIP,FLIP+230/3600]]:[];
+ const T=[];for(let t=t1;t<=t2+1e-9;t+=s.cad/3600)if(!gaps.some(g=>t>g[0]&&t<g[1]))T.push(t);
+ const N=T.length,r1=rng(s.seed*7919+1),r2=rng(s.seed*104729+3);
+ const W=T.map(()=>gauss(r1));
+ let V;
+ if(s.st==='red'){const g0=t1-1,ng=Math.ceil((t2-t1)*60)+121,w=Array.from({length:ng},()=>gauss(r2)),sm=new Float64Array(ng);
+  for(let i=0;i<ng;i++){let a=0,b=0;for(let k=-45;k<=45;k++){const j=i+k;if(j<0||j>=ng)continue;const q=Math.exp(-(k*k)/(2*225));a+=q*w[j];b+=q}sm[i]=a/b}
+  V=T.map(t=>{const f=(t-g0)*60,i=Math.min(ng-2,Math.max(0,Math.floor(f))),u=f-i;return sm[i]*(1-u)+sm[i+1]*u})}
+ else if(s.st==='air'){const sg=r2()<.5?-1:1,tc=(t1+t2)/2,hr=(t2-t1)/2;V=T.map(t=>(1.92+0.11*(t-20)**2)*0.8+sg*0.6*(t-tc)/hr)}
+ else if(s.st==='flip'){const sg=r2()<.5?-1:1;V=T.map(t=>t>FLIP?sg:0)}
+ else{const st=AF.map(()=>gauss(r2));V=T.map(t=>{let l=0;AF.forEach((a,i)=>{if(t>a)l+=st[i]});return l})}
+ if(s.st==='red'||s.st==='air'){const m=V.reduce((a,b)=>a+b,0)/N,sd=Math.sqrt(V.reduce((a,b)=>a+(b-m)**2,0)/N)||1;V=V.map(v=>(v-m)/sd)}
+ else{const m=V.reduce((a,b)=>a+b,0)/N;V=V.map(v=>v-m)}
+ let C=T.map(()=>0),cm=0,cs=0;if(s.comp){compTable();const e=T.map(t=>effAt(psfAt(t)));cm=e.reduce((a,b)=>a+b,0)/N;C=e.map(v=>v-cm);cs=Math.sqrt(C.reduce((a,b)=>a+b*b,0)/N)}
+ const F=T.map((t,i)=>1-loss(tabP,t,mid,exp)+1e-3*(s.sys*V[i]+s.sig*W[i]+C[i]));
+ const Y=F.map(f=>(f-1)*1000);
+ const tc=(T[0]+T[N-1])/2,one=T.map(()=>1),lin=T.map(t=>t-tc);
+ const u0=T.map(t=>-loss(TAB0,t,T_EXO,exp)*1000);
+ const flat=lsq([one,lin],Y),fit=lsq([one,lin,u0],Y);
+ const nin=u0.filter(v=>v<0).length;
+ let res=null;
+ if(flat&&fit&&N>4){
+  const A=fit.c[2],sr=Math.max(Math.sqrt(fit.rss/(N-3)),1e-6),sA=sr*Math.sqrt(fit.vA),sAw=s.sig*Math.sqrt(fit.vA);
+  const aTrue=s.dep/(1000*P0*P0),expSNR=nin?(s.mode==='exo'?aTrue:aTrue)/sAw:NaN;
+  const s2=Math.max(flat.rss/(N-2),1e-9),scan=[];
+  for(let m=t1-0.9;m<=t2+0.9;m+=2/60){const u=T.map(t=>-loss(TAB0,t,m,exp)*1000);if(!u.some(v=>v<0)){scan.push([m,0]);continue}
+   const f=lsq([one,lin,u],Y);scan.push(f?[m,Math.sign(f.c[2])*(flat.rss-f.rss)/s2,f.c[2],Math.max(Math.sqrt(f.rss/(N-3)),1e-6)*Math.sqrt(f.vA)]:[m,0])}
+  let best=scan.reduce((a,b)=>b[1]>a[1]?b:a,[0,-1e9]);
+  const fr=best[1]>0?best[2]/best[3]:0;
+  res={A,sA,snr:A/sA,fr,expSNR,dchi:(flat.rss-fit.rss)/(sr*sr),scan,best,sr};
+ }
+  D={T,Y,C,cm,cs,mid,exp,t1,t2,N,nin,res,base:flat?flat.c:[0,0],fitc:fit?fit.c:null,tc}
+}
+
+function nice(span,n){const r=span/n,p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function draw(){
+ const sv=$('plot'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!D)return;
+ const L=56,R=16,TP=30,B=40,x0=D.t1-0.15,x1=D.t2+0.15;
+ const sorted=[...D.Y].sort((a,b)=>a-b),q=f=>sorted[Math.min(sorted.length-1,Math.floor(f*sorted.length))]||0;
+ const mdl=Math.max(block(zOf(0),Math.sqrt(s.dep/1000)),block(zOf(0),P0))*1000;
+ let lo=Math.min(q(.01),-mdl*1.3-1),hi=Math.max(q(.99),2);const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
+ const X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Yp=v=>TP+(hi-v)/(hi-lo)*(H-TP-B);
+ let g='';
+ const zone=(mid,p,col)=>{const c1=contact(p,1+p),c2=contact(p,1-p);
+  [[mid-c1,mid-c2,.22],[mid-c2,mid+c2,.08],[mid+c2,mid+c1,.22]].forEach(([a,b,o])=>{const A=Math.max(a,x0),Bb=Math.min(b,x1);if(Bb>A)g+=`<rect x="${X(A)}" y="${TP}" width="${X(Bb)-X(A)}" height="${H-TP-B}" fill="${col}" opacity="${o}"/>`});
+  if(mid-c1>x0&&mid-c1<x1)g+=`<text x="${X(mid-c1)+4}" y="${TP+14}" fill="var(--mute)">ingress</text>`;
+  if(mid+c2>x0&&mid+c1<x1+0.3)g+=`<text x="${X(mid+c2)+4}" y="${TP+14}" fill="var(--mute)">egress</text>`};
+ if(!s.pts)zone(D.mid,Math.sqrt(Math.max(s.dep,.01)/1000),'var(--model)');
+ const ys=nice(hi-lo,6);for(let v=Math.ceil(lo/ys)*ys;v<=hi;v+=ys){const y=Yp(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" fill="var(--mute)">${+v.toFixed(1)}</text>`}
+ const xs=W<560?1:0.5;for(let t=Math.ceil(x0/xs)*xs;t<=x1;t+=xs)g+=`<text x="${X(t)}" y="${H-B+18}" text-anchor="middle" fill="var(--mute)">${fmt(t)}</text>`;
+ g+=`<text x="${L}" y="${H-6}" fill="var(--mute)">UTC, 13 Dec 2026</text><text x="${L}" y="${TP-10}" fill="var(--mute)">flux − 1 (‰)</text>`;
+ if(FLIP>x0&&FLIP<x1)g+=`<line x1="${X(FLIP)}" x2="${X(FLIP)}" y1="${TP}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 4"/><text x="${X(FLIP)+4}" y="${H-B-6}" fill="var(--mute)">flip</text>`;
+ if(s.st==='af')AF.forEach(a=>{if(a>x0&&a<x1)g+=`<line x1="${X(a)}" x2="${X(a)}" y1="${H-B-10}" y2="${H-B}" stroke="var(--pred)" stroke-width="2"/>`});
+ const b0=D.base[0],b1=D.base[1];
+ D.T.forEach((t,i)=>{g+=`<circle cx="${X(t).toFixed(1)}" cy="${Yp(D.Y[i]).toFixed(1)}" r="2" fill="var(--dot)" opacity=".75"/>`});
+ if(s.bins)for(let a=D.t1,bw=10/60;a<D.t2;a+=bw){const ix=[];D.T.forEach((t,i)=>{if(t>=a&&t<a+bw)ix.push(i)});if(ix.length<3)continue;
+  const m=ix.reduce((u,i)=>u+D.Y[i],0)/ix.length,tm=ix.reduce((u,i)=>u+D.T[i],0)/ix.length,sd=Math.sqrt(ix.reduce((u,i)=>u+(D.Y[i]-m)**2,0)/(ix.length-1)/ix.length);
+  g+=`<line x1="${X(tm)}" x2="${X(tm)}" y1="${Yp(m-sd)}" y2="${Yp(m+sd)}" stroke="var(--bin)" stroke-width="1.5"/><circle cx="${X(tm)}" cy="${Yp(m)}" r="4.5" fill="var(--bin)"/>`}
+ const curve=(tab,mid,col,dash,w)=>{let d='';for(let t=x0;t<=x1;t+=1/60){const v=b0+b1*(t-D.tc)-look(tab,t-mid)*1000;d+=(d?'L':'M')+X(t).toFixed(1)+','+Yp(v).toFixed(1)}
+  return`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="7 5"':''}/>`};
+ if(!s.pts)g+=curve(tabP,D.mid,'var(--model)',0,2.5)+curve(TAB0,T_EXO,'var(--pred)',1,2);
+ const lab=(t,v,txt,col,anc)=>{if(t>x0&&t<x1)g+=`<text x="${X(t)}" y="${Yp(v)}" text-anchor="${anc}" fill="${col}" stroke="var(--panel)" stroke-width="4" paint-order="stroke" font-weight="600">${txt}</text>`};
+ if(!s.pts&&s.comp&&s.cline){g+=`<path d="${D.T.map((t,i)=>(i?'L':'M')+X(t).toFixed(1)+','+Yp(b0+b1*(t-D.tc)+D.C[i]).toFixed(1)).join('')}" fill="none" stroke="var(--good)" stroke-width="2"/>`;const k=Math.floor(D.N*0.08);lab(D.T[k],b0+b1*(D.T[k]-D.tc)+D.C[k]+(hi-lo)*.05,'companion effect','var(--good)','start')}
+ if(!s.pts){const d0=block(zOf(0),P0)*1000;lab(T_EXO,b0+b1*(T_EXO-D.tc)-d0-(hi-lo)*.07,'ExoClock prediction','var(--pred)','middle');
+ const dS=block(zOf(0),Math.sqrt(s.dep/1000))*1000;
+ if(Math.abs(D.mid-T_EXO)>0.5||D.mid<x0||D.mid>x1){lab(Math.min(Math.max(D.mid,x0+0.4),x1-0.4),b0-dS-(hi-lo)*.07,'simulated transit','var(--model)','middle')}
+ else lab(T_EXO,hi-(hi-lo)*.1,'simulated = predicted','var(--model)','middle');
+ if(D.mid<x0||D.mid>x1)g+=`<text x="${W/2}" y="${TP+34}" text-anchor="middle" fill="var(--model)" font-weight="600">simulated transit at ${fmt(D.mid)} UTC is outside the window</text>`;}
+ if(D.res){const v=D.res.snr;g+=`<text x="${W-R-8}" y="${TP+22}" text-anchor="end" font-size="20" font-weight="600" fill="${col(v)}" stroke="var(--panel)" stroke-width="5" paint-order="stroke">Transit SNR ${Number.isFinite(v)?(Math.abs(v)>999?'>999':v.toFixed(1)):'—'}</text>`}
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g;
+ drawScan()}
+
+function drawScan(){
+ const sv=$('scan'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!D||!D.res)return;
+ const L=56,R=16,TP=16,B=30,sc=D.res.scan,x0=sc[0][0],x1=sc[sc.length-1][0];
+ let lo=Math.min(-10,...sc.map(v=>v[1])),hi=Math.max(12,...sc.map(v=>v[1]));
+ const X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Yp=v=>TP+(hi-v)/(hi-lo)*(H-TP-B);let g='';
+ g+=`<rect x="${X(D.t1)}" y="${TP}" width="${X(D.t2)-X(D.t1)}" height="${H-TP-B}" fill="var(--bin)" opacity=".07"/>`;
+ [0,9].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="var(--line)" ${v?'stroke-dasharray="4 4"':''}/><text x="${L-6}" y="${Yp(v)+4}" text-anchor="end" fill="var(--mute)">${v}</text>`);
+ g+=`<text x="${W-R}" y="${Yp(9)-5}" text-anchor="end" fill="var(--mute)">3σ</text>`;
+ const xs=W<560?1:0.5;for(let t=Math.ceil(x0/xs)*xs;t<=x1;t+=xs)g+=`<text x="${X(t)}" y="${H-10}" text-anchor="middle" fill="var(--mute)">${fmt(t)}</text>`;
+ g+=`<path d="${sc.map((v,i)=>(i?'L':'M')+X(v[0]).toFixed(1)+','+Yp(v[1]).toFixed(1)).join('')}" fill="none" stroke="var(--bin)" stroke-width="2"/>`;
+ const mk=(t,col,txt,y)=>{if(t>=x0&&t<=x1)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${TP}" y2="${H-B}" stroke="${col}" stroke-width="2" ${col==='var(--pred)'?'stroke-dasharray="6 4"':''}/><text x="${X(t)+5}" y="${y}" fill="${col}" font-weight="600">${txt}</text>`};
+ mk(T_EXO,'var(--pred)','ExoClock',TP+12);if(Math.abs(D.mid-T_EXO)>1/60)mk(D.mid,'var(--model)','simulated',TP+28);
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g}
+
+const col=v=>v>=5?'var(--good)':v>=3?'var(--pred)':'var(--bad)',rate=v=>v>=5?'good':v>=3?'acceptable':'not detected';
+function figs(){
+ const r=D.res,f=(v,d=1)=>!Number.isFinite(v)?'—':Math.abs(v)>999?(v>0?'>999':'<−999'):v.toFixed(d);
+ let it=[];
+ if(!r){it=[['—','not enough frames']]}else{
+  const dep=r.A*P0*P0*1000,sd=r.sA*P0*P0*1000;
+  it=[[f(r.expSNR),'expected transit SNR (random noise only)'],[f(r.snr),`transit SNR at the ExoClock time · ${rate(r.snr)}`,col(r.snr)],
+   [f(r.fr),`transit SNR, mid-time free (like the HOPS / ExoClock fit) · ${rate(r.fr)}`,col(r.fr)],
+   [`${f(dep)} <small style="font-size:.5em">±${f(sd)} ‰</small>`,'fitted depth (Rp/Rs)²'],[`${D.nin}<small style="font-size:.5em"> / ${D.N}</small>`,'frames in predicted transit'],
+   [f(r.dchi),'Δχ² transit vs flat'],...(s.comp?[[`${f(-D.cm)} <small style="font-size:.5em">±${f(D.cs)} ‰</small>`,'companion: target too faint by (mean ± variation)']]:[]),[fmt(r.best[0]),`best mid-time (${r.best[1]>0?(Math.round((r.best[0]-T_EXO)*60)>=0?'+':'')+Math.round((r.best[0]-T_EXO)*60)+' min vs ExoClock':'no dip'})`]]}
+ $('figs').innerHTML=it.map(([a,b,c])=>`<div class="fig"><b${c?` style="color:${c}"`:''}>${a}</b><span>${b}</span></div>`).join('')}
+
+function ui(){
+ ['cad','sig','sys','dep','off'].forEach(k=>$(k).value=s[k]);['st','mode','t1','t2'].forEach(k=>$(k).value=s[k]);$('bins').checked=!!s.bins;$('pts').checked=!!s.pts;
+ $('o_cad').textContent=`${s.cad} s`;$('o_sig').textContent=`${(+s.sig).toFixed(1)} ‰`;$('o_sys').textContent=`${(+s.sys).toFixed(1)} ‰`;
+ ['ap','ri','ro','psf'].forEach(k=>$(k).value=s[k]);$('see').value=s.see;$('comp').checked=!!s.comp;$('cline').checked=!!s.cline;
+ $('o_ap').textContent=`${(+s.ap).toFixed(1)} px`;$('o_ri').textContent=(+s.ri).toFixed(2);$('o_ro').textContent=(+s.ro).toFixed(2);$('o_psf').textContent=`${(+s.psf).toFixed(2)} px`;
+ {const fw=2.355*(s.see==='const'?s.psf:4.3)*PX,o=s.ro*s.ap,hit=o>SEP-fw/PX;const el=$('h_ap');el.textContent=`sky ring ${(s.ri*s.ap).toFixed(0)}–${o.toFixed(0)} px; companion at 36.6 px`+(hit?' · ring reaches the companion':' · ring clear of the companion core');el.style.color=hit?'var(--bad)':'';$('h_psf').textContent=`FWHM ≈ ${(2.355*s.psf*PX).toFixed(1)}″ (13 Dec: σ 3.6–5.4 px)`}
+ $('o_dep').textContent=`${(+s.dep).toFixed(1)} ‰`;$('o_off').textContent=`${s.off>0?'+':''}${s.off} min`;
+ const p=Math.sqrt(s.dep/1000);$('h_dep').textContent=`Rp/Rs ${p.toFixed(4)} · deepest point ${(block(zOf(0),p)*1000).toFixed(1)} ‰ with limb darkening · ExoClock: 4.6 ‰`;
+ const mid=s.mode==='exo'?T_EXO:s.mode==='orig'?T_ORIG:T_EXO+s.off/60;
+ $('h_off').textContent=`real mid-time ${fmt(mid)} UTC · ExoClock ${fmt(T_EXO)} · original ephemeris ${fmt(T_ORIG)}`}
+function run(){try{localStorage.setItem('toi277sim',JSON.stringify(s))}catch(e){}ui();sim();figs();draw()}
+['ap','ri','ro','psf'].forEach(k=>$(k).addEventListener('input',e=>{s[k]=+e.target.value;if(k==='ro'&&s.ro<s.ri+0.2)s.ro=s.ri+0.2;if(k==='ri'&&s.ri>s.ro-0.2)s.ri=s.ro-0.2;if(k==='psf')s.see='const';run()}));
+$('see').addEventListener('change',e=>{s.see=e.target.value;run()});
+['comp','cline'].forEach(k=>$(k).addEventListener('change',e=>{s[k]=e.target.checked;run()}));
+['cad','sig','sys','dep'].forEach(k=>$(k).addEventListener('input',e=>{s[k]=+e.target.value;run()}));
+$('off').addEventListener('input',e=>{s.off=+e.target.value;s.mode='custom';run()});
+['st','mode','t1','t2'].forEach(k=>$(k).addEventListener('change',e=>{if(e.target.value)s[k]=e.target.value;run()}));
+$('bins').addEventListener('change',e=>{s.bins=e.target.checked;run()});
+$('pts').addEventListener('change',e=>{s.pts=e.target.checked;run()});
+$('newn').addEventListener('click',()=>{s.seed=(s.seed%100000)+1;run()});
+$('my').addEventListener('click',()=>{Object.assign(s,{cad:88,sig:5.6,t1:'18:43',t2:'21:26',dep:4.6,mode:'exo'});run()});
+$('reset').addEventListener('click',()=>{s={...DEF};run()});
+$('copy').addEventListener('click',async()=>{
+ const txt=D.T.map((t,i)=>`${(JD0+(t-D.exp/7200)/24).toFixed(6)} ${(1+D.Y[i]/1000).toFixed(6)} ${(Math.max(s.sig,0.1)/1000).toFixed(6)}`).join('\n');
+ const o=$('out');o.value=txt;
+ try{await navigator.clipboard.writeText(txt);$('msg').textContent=`${D.N} rows copied`}catch(e){o.style.display='block';o.select();$('msg').textContent='Copy the text below'}});
+const ro=new ResizeObserver(()=>draw());ro.observe($('plot'));ro.observe($('scan'));
+run();
+}
+</script>
+</body></html>

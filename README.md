@@ -1,0 +1,23 @@
+# TOI-277b transit simulator
+
+An interactive page that builds a synthetic light curve of the TOI-277b transit as ExoClock predicts it, and shows whether it would be detectable.
+
+**Open it:** the GitHub Pages link of this repository (`index.html`, one self-contained file, no install, works offline).
+
+## What you can change
+- Cadence (10–300 s), random noise per frame (‰), size and kind of systematic error (slow wiggles, airmass trend, step at a meridian flip, steps at autofocus runs), transit depth (Rp/Rs)².
+- Where the real transit is: at the ExoClock prediction (with the current O-C drift of +367 min), at the original ephemeris, or at a custom offset.
+- The observing window (UTC).
+- A nearby co-moving companion star (36.6 px / 17.2″ away, 1.41× brighter): aperture radius, sky-ring size and seeing.
+
+## What it shows
+- Frames, optional 10-minute bins, the simulated transit and the ExoClock prediction (curves can be hidden).
+- Expected transit SNR, transit SNR at the predicted time and with the mid-time free, fitted depth, Δχ², best mid-time, and a mid-time search chart.
+- Transit SNR is defined as ExoClock does: fitted depth (Rp/Rs)² divided by its error.
+
+## Model
+- Planet parameters from ExoClock: P 3.993422 d, T0 2458704.5116 BJD_TDB, a/Rs 18.75, i 88.9°, Rp/Rs 0.0675.
+- 4-coefficient limb darkening for TOI-277 in Luminance as computed by HOPS; transit shape checked against HOPS' pylightcurve (agreement better than 0.01 ‰).
+- Fit: ExoClock transit shape with free depth plus a straight-line baseline (linear least squares).
+- Companion: Moffat profile (β 2.66) with the width taken from the per-frame PSF of the night of 13 Dec 2026; sky = median of the sky ring with pixel noise. Calibrated on real frames of that night (sky leak at aperture 9 / 11 / 13 px: model 2.1 / 4.7 / 7.5 ‰, measured 2.4 / 5.2 / 8.1 ‰).
+- Times are UTC on 13 Dec 2026; the ~1 min difference between BJD_TDB and UTC is ignored.
