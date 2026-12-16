@@ -22,7 +22,7 @@ p{margin:0}
 .fig>span{color:var(--mute);font-size:14px}
 svg{display:block;width:100%;background:var(--panel);border-radius:10px;font:13px Inter,sans-serif}
 #plot{height:clamp(320px,50vh,540px)}
-#scan{height:180px}
+#scan{height:180px;margin-bottom:8px}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px 32px;margin-top:22px}
 label{display:block;font-size:15px}
 .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -51,9 +51,6 @@ textarea{display:none;width:100%;height:150px;margin-top:10px;background:var(--p
 <div class="figs" id="figs"></div>
 <svg id="plot" role="img" aria-label="Synthetic light curve"></svg>
 
-<h2>Where is the transit? Mid-time search</h2>
-<p class="sub">Δχ² of a fit with the ExoClock transit shape at each trial mid-time, compared with no transit. Peaks above about 9 (3σ) mean a detection; negative values mean a dip there fits worse than a flat line.</p>
-<svg id="scan" role="img" aria-label="Mid-time search"></svg>
 
 <div class="ctl">
  <label for="cad"><span class="row">Cadence (frame every) <output id="o_cad"></output></span>
@@ -109,6 +106,9 @@ textarea{display:none;width:100%;height:150px;margin-top:10px;background:var(--p
  <span id="msg" aria-live="polite"></span>
 </div>
 <textarea id="out" readonly aria-label="Synthetic data"></textarea>
+<h2>Where is the transit? Mid-time search</h2>
+<p class="sub">Δχ² of a fit with the ExoClock transit shape at each trial mid-time, compared with no transit. Peaks above about 9 (3σ) mean a detection; negative values mean a dip there fits worse than a flat line.</p>
+<svg id="scan" role="img" aria-label="Mid-time search"></svg>
 
 <div class="note">
  <p>Planet data from ExoClock: P 3.993422 d, T0 2458704.5116 BJD_TDB, a/Rs 18.75, i 88.9°, Rp/Rs 0.0675, duration 1.64 h, current O-C +367.03 min. Limb darkening: the 4-coefficient values HOPS computed for TOI-277 in Luminance. Times are UTC on 13 Dec 2026; the 1-minute difference between BJD_TDB and UTC is ignored.</p>
