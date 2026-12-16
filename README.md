@@ -23,4 +23,4 @@ An interactive page that builds a synthetic light curve of the TOI-277b transit 
 - Times are UTC on 13 Dec 2026; the ~1 min difference between BJD_TDB and UTC is ignored.
 
 ## License
-MIT, see [LICENSE](LICENSE).
+Public domain: CC0 1.0 Universal, no rights reserved. See [LICENSE](LICENSE).
