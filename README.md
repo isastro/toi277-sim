@@ -24,6 +24,11 @@ This simulator builds a synthetic light curve with the same cadence, noise, syst
 - Expected transit SNR, transit SNR at the predicted time and with the mid-time free, fitted depth, Δχ², best mid-time, and a mid-time search chart.
 - Transit SNR is defined as fitted depth (Rp/Rs)² divided by its error.
 
+## What is an Exoplanet?
+An exoplanet is a planet that orbits a star other than the Sun. More than 5000 are known. Many were found with the transit method: when the planet passes in front of its star, as seen from Earth, it blocks a small part of the starlight, and the star looks slightly fainter for a while. This dip is the transit.
+
+TOI-277b is such a planet. "TOI" stands for TESS Object of Interest: a star where NASA's TESS satellite found transits. TOI-277b orbits its star every 3.99 days; each transit lasts about 1.6 hours and makes the star about 4.6 ‰ (0.46 %) fainter. The time of a transit can be predicted from the orbit, but small errors in the period add up over the years, so the predictions need new measurements. More: [NASA Exoplanet Exploration](https://science.nasa.gov/exoplanets/).
+
 ## What is ExoClock?
 [ExoClock](https://www.exoclock.space/) is a project to monitor the ephemerides (predicted transit times) of transiting exoplanets, run by the Ariel Ephemerides Working Group. Its aim is to keep the transit times of the targets of ESA's [Ariel](https://www.cosmos.esa.int/web/ariel) space mission up to date, so that Ariel (planned to study about 1000 exoplanets) can schedule its observations efficiently.
 
