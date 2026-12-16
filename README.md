@@ -1,8 +1,8 @@
-# TOI-277b transit simulator
+# TOI-277b exoplanet transit simulator
 
 An interactive page that builds a synthetic light curve of the predicted TOI-277b transit, and shows whether it would be detectable.
 
-[![TOI-277b transit simulator](docs/screenshot.png)](https://isastro.github.io/toi277-sim/)
+[![TOI-277b exoplanet transit simulator](docs/screenshot.png)](https://isastro.github.io/toi277-sim/)
 
 *Default view: night of 13 Dec 2026, transit at the prediction; bins, gaps and companion star are off until you tick them.*
 
