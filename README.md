@@ -8,6 +8,9 @@ An interactive page that builds a synthetic light curve of the TOI-277b transit 
 
 **Open it:** https://isastro.github.io/toi277-sim/ — the GitHub Pages link of this repository (`index.html`, one self-contained file, no install, works offline).
 
+## What is ExoClock?
+[ExoClock](https://www.exoclock.space/) is a project to monitor the ephemerides (predicted transit times) of transiting exoplanets, run by the Ariel Ephemerides Working Group. Its aim is to keep the transit times of the targets of ESA's [Ariel](https://www.cosmos.esa.int/web/ariel) space mission up to date, so that Ariel (planned to study about 1000 exoplanets) can schedule its observations efficiently.
+
 ## What you can change
 - Cadence (10–300 s), random noise per frame (‰), size and kind of systematic error (slow wiggles, airmass trend, step at a meridian flip, steps at autofocus runs), transit depth (Rp/Rs)².
 - Where the real transit is: at the ExoClock prediction (with the current O-C drift of +367 min), at the original ephemeris, or at a custom offset.
