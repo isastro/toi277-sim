@@ -21,3 +21,6 @@ An interactive page that builds a synthetic light curve of the TOI-277b transit 
 - Fit: ExoClock transit shape with free depth plus a straight-line baseline (linear least squares).
 - Companion: Moffat profile (β 2.66) with the width taken from the per-frame PSF of the night of 13 Dec 2026; sky = median of the sky ring with pixel noise. Calibrated on real frames of that night (sky leak at aperture 9 / 11 / 13 px: model 2.1 / 4.7 / 7.5 ‰, measured 2.4 / 5.2 / 8.1 ‰).
 - Times are UTC on 13 Dec 2026; the ~1 min difference between BJD_TDB and UTC is ignored.
+
+## License
+MIT, see [LICENSE](LICENSE).
