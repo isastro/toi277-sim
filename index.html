@@ -67,8 +67,9 @@ textarea{display:none;width:100%;height:150px;margin-top:10px;background:var(--p
    <option value="red">Slow wiggles (correlated noise, ~15 min)</option>
    <option value="air">Airmass curve + linear trend</option>
    <option value="flip">Step at the meridian flip (20:06)</option>
-   <option value="af">Steps at the 13 Dec autofocus runs (+ gaps)</option>
+   <option value="af">Steps at the 13 Dec autofocus runs</option>
   </select></label>
+ <label class="chk" for="gaps"><input type="checkbox" id="gaps"> Gaps for autofocus runs (7 × 200 s) and the flip (230 s), as on 13 Dec</label>
  <label for="dep"><span class="row">Transit depth (Rp/Rs)² <output id="o_dep"></output></span>
   <input type="range" id="dep" min="0" max="15" step="0.1"><span class="hint" id="h_dep"></span></label>
  <label for="mode">Real transit time
@@ -120,7 +121,7 @@ const P=3.993422,AR=18.75,INC=88.9*Math.PI/180,P0=0.0675,LD=[0.5058487,0.4176751
 const JD0=2461387.5;
 const T_ORIG=(2458704.5116+672*P-JD0)*24,T_EXO=T_ORIG+367.03/60;
 const FLIP=20.1,AF=[18.717,18.983,19.117,19.567,19.9,20.333,21.483];
-const DEF={cad:88,sig:5.6,sys:1.5,st:'red',dep:4.6,mode:'exo',off:0,t1:'18:43',t2:'21:26',seed:1,bins:true,pts:false,comp:true,cline:true,ap:11,ri:1.7,ro:2.4,see:'meas',psf:4.2};
+const DEF={cad:88,sig:5.6,sys:1.5,st:'red',dep:4.6,mode:'exo',off:0,t1:'18:43',t2:'21:26',seed:1,bins:true,pts:false,gaps:true,comp:true,cline:true,ap:11,ri:1.7,ro:2.4,see:'meas',psf:4.2};
 let s={...DEF};
 try{Object.assign(s,JSON.parse(localStorage.getItem('toi277sim')||'{}'))}catch(e){}
 const $=id=>document.getElementById(id);
@@ -172,7 +173,7 @@ function sim(){
  if(tabDep!==s.dep){tabP=table(Math.sqrt(s.dep/1000));tabDep=s.dep}
  let t1=hm(s.t1),t2=hm(s.t2);if(t2<=t1)t2+=24;
  const exp=Math.max(1,s.cad-6),mid=s.mode==='exo'?T_EXO:s.mode==='orig'?T_ORIG:T_EXO+s.off/60;
- const gaps=s.st==='af'?AF.map(a=>[a,a+200/3600]):s.st==='flip'?[[FLIP,FLIP+230/3600]]:[];
+ const gaps=s.gaps?[...AF.map(a=>[a,a+200/3600]),[FLIP,FLIP+230/3600]]:[];
  const T=[];for(let t=t1;t<=t2+1e-9;t+=s.cad/3600)if(!gaps.some(g=>t>g[0]&&t<g[1]))T.push(t);
  const N=T.length,r1=rng(s.seed*7919+1),r2=rng(s.seed*104729+3);
  const W=T.map(()=>gauss(r1));
@@ -224,7 +225,7 @@ function draw(){
  const xs=W<560?1:0.5;for(let t=Math.ceil(x0/xs)*xs;t<=x1;t+=xs)g+=`<text x="${X(t)}" y="${H-B+18}" text-anchor="middle" fill="var(--mute)">${fmt(t)}</text>`;
  g+=`<text x="${L}" y="${H-6}" fill="var(--mute)">UTC, 13 Dec 2026</text><text x="${L}" y="${TP-10}" fill="var(--mute)">flux − 1 (‰)</text>`;
  if(FLIP>x0&&FLIP<x1)g+=`<line x1="${X(FLIP)}" x2="${X(FLIP)}" y1="${TP}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 4"/><text x="${X(FLIP)+4}" y="${H-B-6}" fill="var(--mute)">flip</text>`;
- if(s.st==='af')AF.forEach(a=>{if(a>x0&&a<x1)g+=`<line x1="${X(a)}" x2="${X(a)}" y1="${H-B-10}" y2="${H-B}" stroke="var(--pred)" stroke-width="2"/>`});
+ if(s.gaps||s.st==='af')AF.forEach(a=>{if(a>x0&&a<x1)g+=`<line x1="${X(a)}" x2="${X(a)}" y1="${H-B-10}" y2="${H-B}" stroke="var(--pred)" stroke-width="2"/>`});
  const b0=D.base[0],b1=D.base[1];
  D.T.forEach((t,i)=>{g+=`<circle cx="${X(t).toFixed(1)}" cy="${Yp(D.Y[i]).toFixed(1)}" r="2" fill="var(--dot)" opacity=".75"/>`});
  if(s.bins)for(let a=D.t1,bw=10/60;a<D.t2;a+=bw){const ix=[];D.T.forEach((t,i)=>{if(t>=a&&t<a+bw)ix.push(i)});if(ix.length<3)continue;
@@ -271,7 +272,7 @@ function figs(){
  $('figs').innerHTML=it.map(([a,b,c])=>`<div class="fig"><b${c?` style="color:${c}"`:''}>${a}</b><span>${b}</span></div>`).join('')}
 
 function ui(){
- ['cad','sig','sys','dep','off'].forEach(k=>$(k).value=s[k]);['st','mode','t1','t2'].forEach(k=>$(k).value=s[k]);$('bins').checked=!!s.bins;$('pts').checked=!!s.pts;
+ ['cad','sig','sys','dep','off'].forEach(k=>$(k).value=s[k]);['st','mode','t1','t2'].forEach(k=>$(k).value=s[k]);$('bins').checked=!!s.bins;$('pts').checked=!!s.pts;$('gaps').checked=!!s.gaps;
  $('o_cad').textContent=`${s.cad} s`;$('o_sig').textContent=`${(+s.sig).toFixed(1)} ‰`;$('o_sys').textContent=`${(+s.sys).toFixed(1)} ‰`;
  ['ap','ri','ro','psf'].forEach(k=>$(k).value=s[k]);$('see').value=s.see;$('comp').checked=!!s.comp;$('cline').checked=!!s.cline;
  $('o_ap').textContent=`${(+s.ap).toFixed(1)} px`;$('o_ri').textContent=(+s.ri).toFixed(2);$('o_ro').textContent=(+s.ro).toFixed(2);$('o_psf').textContent=`${(+s.psf).toFixed(2)} px`;
@@ -288,6 +289,7 @@ $('see').addEventListener('change',e=>{s.see=e.target.value;run()});
 $('off').addEventListener('input',e=>{s.off=+e.target.value;s.mode='custom';run()});
 ['st','mode','t1','t2'].forEach(k=>$(k).addEventListener('change',e=>{if(e.target.value)s[k]=e.target.value;run()}));
 $('bins').addEventListener('change',e=>{s.bins=e.target.checked;run()});
+$('gaps').addEventListener('change',e=>{s.gaps=e.target.checked;run()});
 $('pts').addEventListener('change',e=>{s.pts=e.target.checked;run()});
 $('newn').addEventListener('click',()=>{s.seed=(s.seed%100000)+1;run()});
 $('my').addEventListener('click',()=>{Object.assign(s,{cad:88,sig:5.6,t1:'18:43',t2:'21:26',dep:4.6,mode:'exo'});run()});
