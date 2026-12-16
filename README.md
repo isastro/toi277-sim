@@ -32,6 +32,9 @@ TOI-277b is such a planet. "TOI" stands for TESS Object of Interest: a star wher
 ## What is ExoClock?
 [ExoClock](https://www.exoclock.space/) is a project to monitor the ephemerides (predicted transit times) of transiting exoplanets, run by the Ariel Ephemerides Working Group. Its aim is to keep the transit times of the targets of ESA's [Ariel](https://www.cosmos.esa.int/web/ariel) space mission up to date, so that Ariel (planned to study about 1000 exoplanets) can schedule its observations efficiently.
 
+## What is Ariel?
+[Ariel](https://www.cosmos.esa.int/web/ariel) (Atmospheric Remote-sensing Infrared Exoplanet Large-survey) is a space telescope of the European Space Agency (ESA), planned for launch in 2029. It will study the atmospheres of about 1000 known exoplanets. During a transit, a little starlight passes through the planet's atmosphere; Ariel measures this light at visible and infrared wavelengths to find out what the atmosphere is made of and how hot it is. Ariel can only do this while a transit happens, so it needs accurate transit times: that is what ExoClock provides.
+
 ## Model
 - Planet parameters from ExoClock: P 3.993422 d, T0 2458704.5116 BJD_TDB, a/Rs 18.75, i 88.9°, Rp/Rs 0.0675.
 - 4-coefficient limb darkening for TOI-277 in Luminance as computed by HOPS; transit shape checked against HOPS' pylightcurve (agreement better than 0.01 ‰).
