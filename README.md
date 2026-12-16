@@ -2,7 +2,11 @@
 
 An interactive page that builds a synthetic light curve of the TOI-277b transit as ExoClock predicts it, and shows whether it would be detectable.
 
-**Open it:** the GitHub Pages link of this repository (`index.html`, one self-contained file, no install, works offline).
+[![TOI-277b transit simulator](docs/screenshot.png)](https://isastro.github.io/toi277-sim/)
+
+*Default view: night of 13 Dec 2026, transit at the ExoClock prediction, companion star included.*
+
+**Open it:** https://isastro.github.io/toi277-sim/ — the GitHub Pages link of this repository (`index.html`, one self-contained file, no install, works offline).
 
 ## What you can change
 - Cadence (10–300 s), random noise per frame (‰), size and kind of systematic error (slow wiggles, airmass trend, step at a meridian flip, steps at autofocus runs), transit depth (Rp/Rs)².
