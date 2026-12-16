@@ -223,8 +223,8 @@ function draw(){
  let g='';
  const zone=(mid,p,col)=>{const c1=contact(p,1+p),c2=contact(p,1-p);
   [[mid-c1,mid-c2,.22],[mid-c2,mid+c2,.08],[mid+c2,mid+c1,.22]].forEach(([a,b,o])=>{const A=Math.max(a,x0),Bb=Math.min(b,x1);if(Bb>A)g+=`<rect x="${X(A)}" y="${TP}" width="${X(Bb)-X(A)}" height="${H-TP-B}" fill="${col}" opacity="${o}"/>`});
-  if(mid-c1>x0&&mid-c1<x1)g+=`<text x="${X(mid-c1)+4}" y="${TP+14}" fill="var(--mute)">ingress</text>`;
-  if(mid+c2>x0&&mid+c1<x1+0.3)g+=`<text x="${X(mid+c2)+4}" y="${TP+14}" fill="var(--mute)">egress</text>`};
+  if(mid-c1>x0&&mid-c1<x1)g+=`<text x="${X(mid-c1)+4}" y="${H-B-24}" fill="var(--mute)">ingress</text>`;
+  if(mid+c2>x0&&mid+c1<x1+0.3)g+=`<text x="${X(mid+c2)+4}" y="${H-B-24}" fill="var(--mute)">egress</text>`};
  if(!s.pts)zone(D.mid,Math.sqrt(Math.max(s.dep,.01)/1000),'var(--model)');
  const ys=nice(hi-lo,6);for(let v=Math.ceil(lo/ys)*ys;v<=hi;v+=ys){const y=Yp(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" fill="var(--mute)">${+v.toFixed(1)}</text>`}
  const xs=W<560?1:0.5;for(let t=Math.ceil(x0/xs)*xs;t<=x1;t+=xs)g+=`<text x="${X(t)}" y="${H-B+18}" text-anchor="middle" fill="var(--mute)">${fmt(t)}</text>`;
@@ -246,7 +246,7 @@ function draw(){
  if(Math.abs(D.mid-T_EXO)>0.5||D.mid<x0||D.mid>x1){lab(Math.min(Math.max(D.mid,x0+0.4),x1-0.4),b0-dS-(hi-lo)*.07,'simulated transit','var(--model)','middle')}
  else lab(T_EXO,hi-(hi-lo)*.1,'simulated = predicted','var(--model)','middle');
  if(D.mid<x0||D.mid>x1)g+=`<text x="${W/2}" y="${TP+34}" text-anchor="middle" fill="var(--model)" font-weight="600">simulated transit at ${fmt(D.mid)} UTC is outside the window</text>`;}
- if(D.res){const v=D.res.snr;g+=`<text x="${W-R-8}" y="${TP+22}" text-anchor="end" font-size="20" font-weight="600" fill="${col(v)}" stroke="var(--panel)" stroke-width="5" paint-order="stroke">Transit SNR ${Number.isFinite(v)?(Math.abs(v)>999?'>999':v.toFixed(1)):'—'}</text>`}
+ if(D.res){const v=D.res.snr;g+=`<text x="${W-R-8}" y="${TP+22}" text-anchor="end" font-size="20" font-weight="600" fill="${col(v)}" stroke="var(--panel)" stroke-width="5" paint-order="stroke">Transit SNR ${Number.isFinite(v)?(Math.abs(v)>999?'>999':v.toFixed(1)):'—'}</text>`;if(Number.isFinite(v))g+=`<text x="${W-R-8}" y="${TP+42}" text-anchor="end" font-size="14" font-weight="600" fill="${col(v)}" stroke="var(--panel)" stroke-width="4" paint-order="stroke">${verdict(v)}</text>`}
  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g;
  drawScan()}
 
@@ -264,7 +264,7 @@ function drawScan(){
  mk(T_EXO,'var(--pred)','predicted',TP+12);if(Math.abs(D.mid-T_EXO)>1/60)mk(D.mid,'var(--model)','simulated',TP+28);
  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g}
 
-const col=v=>v>=5?'var(--good)':v>=3?'var(--pred)':'var(--bad)',rate=v=>v>=5?'good':v>=3?'acceptable':'not detected';
+const col=v=>v>=5?'var(--good)':v>=3?'var(--pred)':'var(--bad)',rate=v=>v>=5?'good':v>=3?'acceptable':'not detected',verdict=v=>v>=5?'Good detection':v>=3?'Acceptable detection':'No detection';
 function figs(){
  const r=D.res,f=(v,d=1)=>!Number.isFinite(v)?'—':Math.abs(v)>999?(v>0?'>999':'<−999'):v.toFixed(d);
  let it=[];
